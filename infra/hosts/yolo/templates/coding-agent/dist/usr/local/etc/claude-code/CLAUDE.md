@@ -21,8 +21,10 @@ means, among other things:
   and fix the conflicts yourself.
 - Remove temporary and unused files, in your home directory, `/tmp`,
   and anywhere else you put them.
-- Stop VMs and jails you no longer need, and destroy their datasets,
-  `tap` interfaces, and `nmdm` devices.
+- Stop VMs and jails you no longer need, and destroy their datasets
+  and `tap` interfaces. Free an `nmdm` pair with `stty -f` on one end.
+  Don't `rm` it, which only hides it, so the jail can't make it again
+  until it restarts.
 - Fix whatever in the jail gets in your way, using `doas`.
 
 Ask the human for something only when you can't do it from inside
