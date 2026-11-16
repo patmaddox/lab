@@ -63,11 +63,12 @@ rebuild() {
 
 # check <topic>...: print each topic that next does not contain, marked
 # M if it merges into next by itself and C if it conflicts, one per
-# line in no order. An M line ends with the topic's short commit ID. The trial merges are jj commits, which the caller
-# drops. They are not made with git merge-tree, which needs a .git
-# directory that a jj workspace lacks.
+# line in no order. Each line ends with the topic's short commit ID.
+# The trial merges are jj commits, which the caller drops. They are not
+# made with git merge-tree, which needs a .git directory that a jj
+# workspace lacks.
 check() {
-	local n=0 rev trial result
+	local n=0 rev trial
 
 	for topic in "${@}"; do
 		rev="exactly(${topic},1)"
@@ -76,14 +77,11 @@ check() {
 		n=$((n + 1))
 		jj --quiet new --no-edit -m "cook: trial ${n}" next "${rev}"
 		trial="children(next) & description(exact:\"cook: trial ${n}\n\")"
-		result=$(jj log --no-graph -r "${trial}" \
-		    -T 'if(conflict, "C", "M")')
-		if [ "${result}" = C ]; then
-			printf 'C %s\n' "${topic}"
-		else
-			printf 'M %s %s\n' "${topic}" "$(jj log --no-graph \
-			    -r "${rev}" -T 'commit_id.short(8)')"
-		fi
+		printf '%s %s %s\n' \
+		    "$(jj log --no-graph -r "${trial}" \
+		    -T 'if(conflict, "C", "M")')" \
+		    "${topic}" \
+		    "$(jj log --no-graph -r "${rev}" -T 'commit_id.short(8)')"
 	done
 }
 

@@ -401,8 +401,8 @@ verbose_sorts_seen_topics_by_result_body() {
 	atf_check -o inline:"\
 M a $(short a)
 M d $(short d)
-C c
-C e
+C c $(short c)
+C e $(short e)
 " "${COOK}" -v
 	assert_parents next b
 	assert_parents seen next d e c a

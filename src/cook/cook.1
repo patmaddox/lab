@@ -1,4 +1,4 @@
-.Dd November 15, 2026
+.Dd November 16, 2026
 .Dt COOK 1
 .Os
 .Sh NAME
@@ -107,14 +107,17 @@ After rebuilding, try merging each
 topic into
 .Sy next
 by itself, and print one line for each:
-.Li M ,
-the topic, and its short commit ID if the merge has no conflicts, or
+.Li M
+if the merge has no conflicts or
 .Li C
-and the topic if it conflicts.
-Paste the ID into a
-.Ic next
-line to promote the commit that was tried, even if the topic's ref
+if it conflicts, then the topic and its short commit ID.
+The ID names the commit that was tried, even after the topic's ref
 moves on.
+Paste an
+.Li M
+line's ID into a
+.Ic next
+line to promote that commit.
 The
 .Li M
 lines come first, then the
@@ -208,7 +211,7 @@ conflicts with
 $ cook -v
 M docs-typos 3f9c2a1e
 M experiment 8b04d7c2
-C parser-rework
+C parser-rework 5d1e6b03
 .Ed
 .Sh SEE ALSO
 .Xr jj 1
