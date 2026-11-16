@@ -1,0 +1,8 @@
+help:
+  just -l
+
+pkg:
+  redo-ifchange cook.pkg
+
+test:
+  kyua test
