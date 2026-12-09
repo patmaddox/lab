@@ -1,0 +1,4 @@
+#+TITLE: lab mailing list
+
+This dir contains an archive of the lab mailing list under ~mail~, and
+tools for working with it.
