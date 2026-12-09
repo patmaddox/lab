@@ -13,6 +13,10 @@ disablePathToLower = true
 [[module.mounts]]
   source = '../../zib'
   target = 'content/zib'
+  # zib is a sandbox, so it holds scripts, build output, and FIFOs
+  # beside the notes. Publish only the notes. Opening a FIFO blocks
+  # until it has a writer, so hugo hangs on one it tries to copy.
+  files = ['**/*.{org,md}', '*.{org,md}']
 
 [markup.tableOfContents]
   startLevel = 1
