@@ -24,3 +24,8 @@ disablePathToLower = true
   BookSection = '/'
   BookToC = true
   BookSearch = true
+
+[security]
+  # Allow only the content formats the site uses: its own pages are
+  # Markdown, and the zib notes mounted above are Org.
+  allowContent = ['^text/markdown$', '^text/org$']
