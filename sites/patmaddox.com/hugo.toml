@@ -11,6 +11,11 @@ disablePathToLower = true
   source = 'content'
   target = 'content'
 [[module.mounts]]
+  source = '../../doc/handbook'
+  target = 'content/handbook'
+  files = ['**/*.{org,md}', '*.{org,md}']
+
+[[module.mounts]]
   source = '../../zib'
   target = 'content/zib'
   # zib is a sandbox, so it holds scripts, build output, and FIFOs
