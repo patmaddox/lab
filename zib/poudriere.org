@@ -1,4 +1,10 @@
 #+TITLE: poudriere
+* Creating a pkgbase jail
+#+BEGIN_EXAMPLE
+poudriere jail -c -j 152 -v 15 -K generic \
+    -m pkgbase=base_release_2 \
+    -U https://pkg.freebsd.org
+#+END_EXAMPLE
 * Installing packages / upgrading a jail
 We can manipulate the jail root directly, for example to install the
 packages necessary to run tests.
