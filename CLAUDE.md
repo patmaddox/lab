@@ -27,6 +27,7 @@ the `src/` and `dotfiles/` that group components, as in `cook:` and
 
 - Do not use double spaces anywhere (content or commit messages)
 - Prefer complete sentences over fragments using semicolons and dashes
+- Use the active voice. Name who acts, and make it the subject.
 
 ## Just recipes
 
