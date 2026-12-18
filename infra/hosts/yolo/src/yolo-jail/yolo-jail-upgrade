@@ -63,16 +63,17 @@ readonly pkgs
 plan=$(jpkg upgrade -n ${pkgs})
 
 # Each FreeBSD- package the plan upgrades or installs, and the version
-# it would get, the last one on its line before the repository:
+# it would get, the field before its repository:
 #	FreeBSD-runtime: 15.1p5 -> 15.1p6 [FreeBSD-base]
-#	FreeBSD-foo: 15.1p6 [FreeBSD-base]
+#	FreeBSD-foo: 15.1p6 [FreeBSD-base] (required by FreeBSD-bar)
 # The plan comes from the jail, so a version that does not look like
 # one is refused, rather than handed to pkg version.
 newer=$(echo "${plan}" | awk '
 	/^\tFreeBSD-[^ ]*: / {
 		n = $1; sub(/:$/, "", n)
-		v = $NF; if (v ~ /^\[/) v = $(NF - 1)
-		print n, v
+		for (i = 2; i <= NF; i++)
+			if ($i ~ /^\[/) break
+		print n, $(i - 1)
 	}' | while read -r n v; do
 		case ${v} in
 		[0-9]*) ;;
