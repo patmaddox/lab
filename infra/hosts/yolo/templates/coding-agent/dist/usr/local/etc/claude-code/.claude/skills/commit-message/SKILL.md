@@ -160,7 +160,9 @@ that restates the subject is worse than none.
 
 - Prefer short declarative sentences to clauses joined with
   semicolons.
-- Make the actor the subject and the action the verb. Rewrite a
+- Make the actor the subject and the action the verb, in the active
+  voice: "the jail reads the file", not "the file is read". Where no
+  actor matters, make the thing that changes the subject. Rewrite a
   trailing ", making…" or ", resulting in…" clause with "so" or
   "because", and name whom it affects.
 - Call each thing by one name throughout, the name the code uses.
