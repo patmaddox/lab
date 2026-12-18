@@ -1,9 +1,10 @@
 # claude-revise-prose
 
-A FreeBSD package that installs a Claude Code skill and an agent.
+A FreeBSD package that installs a Claude Code skill and two agents.
 The `revise-prose` skill decides whether an idea belongs in a commit
 message, the docs, or a comment, so that each idea is written once.
-The `prose-editor` agent applies the skill to a series of commits.
+The `prose-editor` agent applies the skill to a series of commits,
+and the `prose-reviewer` agent reviews its work.
 
 ## Install
 
@@ -28,8 +29,8 @@ and comments of a series of unpublished commits, run:
     /revise-prose origin/trunk..HEAD
 
 The skill hands the range to the prose-editor agent. The agent
-rewrites the commits in place and has a fresh subagent review them.
-It repeats until the review finds nothing, for three rounds at most,
+rewrites the commits in place and has prose-reviewer review them.
+It repeats until the review finds nothing new, for three rounds at most,
 then reports what moved in each commit. Asking Claude to run the
 agent on a range does the same. The agent's description also invites
 Claude to hand it a finished branch unasked, and yolo's coding-agent
@@ -64,6 +65,13 @@ A pass changes only prose, so the agent checks its rewrite with
 changed, rather than with the code's builds and tests, which take far
 longer and cannot fail on prose.
 
+prose-reviewer is an agent of its own so that each round starts with
+the revise-prose rule, and with far less context than a general-purpose
+subagent reads. It reads the series from the one `git log -p` file
+that prose-editor writes. From the second round, it reviews only the
+commits that the last round changed, and sees the findings already
+rejected, so that it does not raise them again.
+
 ## Layout
 
 - `skill/SKILL.md` is the skill.
@@ -71,8 +79,11 @@ longer and cannot fail on prose.
   commit-message, and repo-docs. commit-message comes from
   yolo-coding-agent and repo-docs from claude-repo-docs. The agent
   works without either, with less guidance.
+- `agent/prose-reviewer.md` is the reviewer. It preloads revise-prose
+  and has no Edit or Write tool. Without it, prose-editor briefs a
+  general-purpose subagent instead.
 - `claude-revise-prose.pkg.do` builds the package with redo.
 
 To try a change without a package, copy `skill/` to a repo's
-`.claude/skills/revise-prose`, and `agent/prose-editor.md` to its
+`.claude/skills/revise-prose`, and the files in `agent/` to its
 `.claude/agents`.

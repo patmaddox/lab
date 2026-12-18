@@ -2,10 +2,10 @@
 set -eu
 
 # Build package claude-revise-prose, which installs the revise-prose
-# skill and the prose-editor agent where Claude Code reads managed
-# skills and agents, so every session on the host has them. Claude
-# Code reads them only from /etc/claude-code, which yolo-coding-agent
-# links to /usr/local/etc/claude-code.
+# skill and the prose-editor and prose-reviewer agents where Claude
+# Code reads managed skills and agents, so every session on the host
+# has them. Claude Code reads them only from /etc/claude-code, which
+# yolo-coding-agent links to /usr/local/etc/claude-code.
 #
 # Its version is the time it was built, so each build is an upgrade.
 # redo rebuilds it only when a file of the skill or agent changes.
@@ -52,15 +52,16 @@ cat > ${metadir}/+MANIFEST <<EOM
 name: ${name}
 version: "${version}"
 origin: local/${name}
-comment: "Claude Code skill and agent to place prose once"
+comment: "Claude Code skill and agents to place prose once"
 maintainer: pat@patmaddox.com
 prefix: /
 www: https://git.sr.ht/~patmaddox/lab/tree/trunk/item/src/${name}
 desc: <<EOD
-The revise-prose skill and prose-editor agent for Claude Code,
-installed as managed ones. The skill decides whether an idea belongs
-in a commit message, the docs, or a comment, so each is written once.
-The agent reconciles a series of commits by it. See
+The revise-prose skill and the prose-editor and prose-reviewer agents
+for Claude Code, installed as managed ones. The skill decides whether
+an idea belongs in a commit message, the docs, or a comment, so a
+series states each idea once. prose-editor reconciles a series of
+commits by it, and prose-reviewer reviews the result. See
 src/${name}/README.md.
 EOD
 deps: {

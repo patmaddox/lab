@@ -117,25 +117,21 @@ the syntax checks show that it still does. Say so in the report.
 
 ## 4. Review, and loop
 
-Start a subagent with no context from this session. Give it the
-range, the revise-prose skill's rule, and this brief, and nothing
-about what you changed:
-
-> For each commit in the range, read `git show`. Judge each idea in
-> its message, docs, and comments as if it had no home yet, since
-> where it sits now proves nothing. Report each idea that appears in
-> more than one place, and each idea whose reader would look for it
-> somewhere else, whether in the message, the docs, or a comment.
-> Examples are docs that narrate a change, a comment that argues
-> what only a reviewer of the change would ask, a design decision
-> that a maintainer would question while reading the tree but that
-> only a message argues, and a comment that explains a design
-> spanning files. Quote each one and say where it belongs. Don't
-> edit anything.
+Start a prose-reviewer agent. Write the series again to a file, as in
+step 1, and give it the file's path, and nothing about what you
+changed. If no prose-reviewer agent exists, start a general-purpose
+subagent with no context from this session. Give it the revise-prose
+skill's rule and the prose-reviewer brief: report each idea written
+twice or placed where its reader won't look, quoted and with its
+home, and edit nothing.
 
 Apply what holds up, by steps 2 and 3. Repeat the review until it
-finds nothing that holds up, or for three rounds at most. If findings
-remain after three, list them in the report.
+finds nothing that holds up, or for three rounds at most. From the
+second round, name in the brief only the commits that the last round
+changed, as `git range-diff` shows them. Also list the findings you
+rejected, with why. A review that returns only rejected findings
+ends the loop. If findings remain after three rounds, list them in
+the report.
 
 At the end, check the tree after the last commit as repo-docs would,
 with its tools, on the docs and comments the series touched. Fix what
