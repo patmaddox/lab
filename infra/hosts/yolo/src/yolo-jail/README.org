@@ -87,28 +87,48 @@ it may start with a dot.
 
 * Upgrade
 
-: yolo-jail-upgrade [-a] <name>
+: yolo-jail-upgrade [-abcp] <name>
 
-=yolo-jail-upgrade= upgrades the =yolo-= packages in a running jail,
-and whatever their new versions need. With =-a=, it upgrades all of
-the jail's packages, including FreeBSD's base. It runs pkg in the
-jail with =jexec=, so nothing the jail has written runs on yolo.
-Nothing runs it on its own.
+=yolo-jail-upgrade= upgrades a running jail's packages from one or
+more of its pkg repositories. Each flag names one:
 
-A jail's base must be no newer than yolo's. So it first has pkg in the
-jail work out the upgrade without doing it, and fails if any =FreeBSD-=
-package would end up newer than yolo's base, the version of yolo's own
-=FreeBSD-runtime=, which holds =freebsd-version=. It names each such
-package, and changes nothing. Otherwise it upgrades from the catalogue
-it checked, without updating it, so what it checked is what it
-installs. The check guards against upgrading too soon, not against the
-jail: the jail's root could change its own pkg.
+| Flag | Upgrades        | From                        |
+|------+-----------------+-----------------------------|
+| =-c= | config          | =yolo=: yolo's own packages |
+| =-p= | ports           | =FreeBSD-ports=             |
+| =-b= | base, to yolo's | =FreeBSD-base=              |
+| =-a= | all three       |                             |
 
-Last, it reinstalls from =/pkg/yolo= each package that the jail has
-and that =/pkg/yolo= offers in place of FreeBSD's, from =jail-pkgs/=,
-if the jail got it from elsewhere. pkg upgrades a package only from
-the repository it came from, so without this, a jail that installed
-FreeBSD's first would keep it.
+With no flag, it upgrades config, which changes most often. With more
+than one, it upgrades base, then ports, then config, so each finds
+what it needs already upgraded. Each upgrade uses only its own
+repository, so that upgrading config leaves ports and base alone. An
+upgrade that needs a package from another fails
+rather than reaching into it, and its error names the package. It
+runs pkg in the jail with =jexec=, so nothing the jail has written
+runs on yolo. Nothing runs it on its own.
+
+Config is every package that =/pkg/yolo= holds: the templates, the
+=claude-= skills, and the packages from =jail-pkgs/=. After
+upgrading them, it reinstalls from =/pkg/yolo= each package that the
+jail has and that =/pkg/yolo= offers in place of FreeBSD's, if the
+jail got it from elsewhere, since pkg would keep upgrading it from
+there.
+
+A jail's base matches yolo's: the version of yolo's own
+=FreeBSD-runtime=, which holds =freebsd-version=. =-b= brings it
+there across a minor version too. It refuses a jail on another major
+version, whose ABI differs.
+
+The catalogue may hold a patch that yolo lacks yet. So =-b= first has
+pkg in the jail work out the upgrade without doing it, and fails if
+any =FreeBSD-= package would end up newer than yolo's base. It names
+each such package, and changes nothing. Otherwise it installs what
+it checked. The check guards against upgrading too soon, not
+against the jail: the jail's root could change its own pkg.
+
+No flag upgrades =FreeBSD-ports-kmods=. A jail cannot load kernel
+modules.
 
 * Check
 

@@ -41,7 +41,7 @@ pkg-init: pkg && install-pkg
   fi
   ssh yolo.p7x.dev doas yolo-pkg-init
 
-# Upgrade a running jail's template package, or with -a all its packages
+# Upgrade a running jail's config, or with -p ports, -b base, -a all
 upgrade-jail name *flags:
   ssh yolo.p7x.dev doas yolo-jail-upgrade {{flags}} {{name}}
 

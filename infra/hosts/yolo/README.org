@@ -441,8 +441,8 @@ there, set in =poudriere.conf=:
 : ZROOTFS=/jails/instances/<name>/data/poudriere
 
 A jail is upgraded only when you upgrade it. After
-=just push-pkg=, upgrade a running jail's template package, and
-whatever its new version needs, from beastie:
+=just push-pkg=, upgrade a running jail's packages from =/pkg/yolo=,
+its config, from beastie:
 
 : just upgrade-jail <name>
 
@@ -458,13 +458,11 @@ another, from beastie:
 It goes on past a jail that fails, and fails at the end, naming each.
 A jail that is stopped, or one a jail runs itself, it leaves alone.
 
-=just upgrade-jail <name> -a=, =just upgrade-jails -a=, or
-=yolo-jail-upgrade -a <name>=, upgrades all of the jail's packages,
-including FreeBSD's base. A
-jail's base must be no newer than yolo's, so upgrade yolo's BE first.
-=yolo-jail-upgrade= refuses an upgrade that would make it newer.
-An upgrade replaces the template's files, so a change the agent made
-to one of them is lost.
+Each takes flags for what to upgrade, which =src/yolo-jail/README.org=
+lists, as in =just upgrade-jails -p= for FreeBSD's ports. =-b= brings
+the jail's base to yolo's, so upgrade yolo's BE first. An upgrade
+replaces the template's files, so a change the agent made to one of
+them is lost.
 
 To start a jail over, stop it, destroy its dataset and everything under
 it, set it up afresh, and start it again:
