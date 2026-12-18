@@ -27,7 +27,18 @@ ensuring…" hides a consequence and whom it hits:
 - After: Claude sends new versions without interdiffs, so a reviewer
   cannot see what changed.
 
-Passive voice is fine when the actor is unknown or does not matter.
+Write in the active voice. A passive sentence hides who acts, and the
+reader has to work it out. Name the actor and make it the subject.
+Where no actor matters, make the thing that changes the subject, or
+give an order:
+
+- Before: The cache is cleared on restart.
+- After: A restart clears the cache.
+- Before: The tests are run for each commit.
+- After: Run the tests for each commit.
+
+Keep a passive only where every active rewrite reads worse, which is
+rare.
 
 ## Old before new
 

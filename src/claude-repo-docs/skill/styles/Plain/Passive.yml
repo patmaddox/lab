@@ -1,0 +1,9 @@
+# A form of "be" before a past participle: the regular ones that end
+# in -ed, and the irregular ones that prose about code uses most. It
+# also matches some adjectives, such as "is based" and "are allowed".
+extends: existence
+message: "'%s' is passive. Name who acts, and make them the subject."
+level: warning
+ignorecase: true
+tokens:
+  - '(?:am|is|are|was|were|be|been|being)\s+(?:\w{2,}ed|built|chosen|done|found|given|gone|held|kept|known|left|made|meant|put|read|run|seen|sent|set|shown|taken|told|written)'

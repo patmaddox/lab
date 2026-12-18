@@ -78,8 +78,9 @@ a reading of the rendered page.
          vale --config <skill dir>/vale.ini <files>
 
      Its Plain style also flags quoted examples and some legitimate
-     uses, such as "what the code actually does". Fix the sentences
-     that `style.md` would rewrite, and leave the rest.
+     uses, such as "what the code actually does", and adjectives that
+     look passive, such as "is based". Fix the sentences that
+     `style.md` would rewrite, and leave the rest.
    - If the repo has a `.vale.ini`, also run `vale <files>` from the
      repo root, so its rules apply.
 

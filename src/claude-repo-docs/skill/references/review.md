@@ -37,8 +37,9 @@ Report the following, in this order.
    the option list, and the code all agree, and that every example
    would work.
 7. **Sentences.** Quote each sentence that gives one thing two names,
-   hides who acts behind a noun or a trailing ", making…" clause, or
-   must be read twice, and give a rewrite. Compare each changed file
+   hides who acts behind a noun, a passive verb, or a trailing
+   ", making…" clause, or that the reader must read twice, and give a
+   rewrite. Compare each changed file
    with its previous version in git, and name any fact, condition,
    or warning that the old text had and the new text dropped.
 8. **Excess.** Quote each passage that reader does not need, and say
