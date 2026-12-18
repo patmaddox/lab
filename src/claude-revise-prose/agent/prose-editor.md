@@ -46,14 +46,22 @@ and only if asked.
 
 The working tree must be clean. If it is not, stop and say so.
 
+Note the tip's hash, so that you can compare the rewritten series
+with it later.
+
+Write the whole series to one file in your scratchpad, and read that
+file, rather than running `git show` once per commit:
+
+    git log -p --reverse --no-merges --format='=== %H%n%B' <range> > series.txt
+
 ## 2. Place each idea
 
-For each commit, read `git show <commit>`, and gather into one list
-every idea that its message, its doc hunks, and its comment hunks
-state. Treat the list as raw material, as if none of it had a
-home yet. Where an idea sits now is no evidence of where it belongs:
-the prose may have been misplaced from the start, and the place that
-already holds the most tends to pull in more.
+For each commit in that file, gather into one list every idea that
+its message, its doc hunks, and its comment hunks state. Treat the
+list as raw material, as if none of it had a home yet. Where an idea
+sits now is no evidence of where it belongs: the prose may have been
+misplaced from the start, and the place that already holds the most
+tends to pull in more.
 
 Place each idea afresh by revise-prose: choose its home, or cut it,
 and choose its form there. Only then compare that placement with the
@@ -94,6 +102,18 @@ Use `--root` in place of `<oldest>~1` for a root commit. A doc change
 in one commit can conflict with a later commit. Resolve it so that
 the later commit's diff changes only as the move requires, then
 check that commit's message against its new diff too.
+
+Check that the rewrite changed only prose by comparing the series
+with the tip you noted:
+
+    git range-diff <old tip>...HEAD
+
+Where you changed a comment in code, check the file's syntax, such
+as with `sh -n` for a shell script. Don't build the code or run its
+tests, for each commit or at all. A change to prose cannot break them
+except through a comment, which the syntax check catches. If the
+caller asks that every commit still pass a check, the range-diff and
+the syntax checks show that it still does. Say so in the report.
 
 ## 4. Review, and loop
 

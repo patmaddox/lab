@@ -59,6 +59,11 @@ moves. Its own context keeps the rebases and diffs out of the main
 session, and its reviewer reads the prose with no stake in how it was
 written.
 
+A pass changes only prose, so the agent checks its rewrite with
+`git range-diff` and a syntax check of any code whose comments it
+changed, rather than with the code's builds and tests, which take far
+longer and cannot fail on prose.
+
 ## Layout
 
 - `skill/SKILL.md` is the skill.
