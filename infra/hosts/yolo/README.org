@@ -560,6 +560,14 @@ The jails' networks:
 - lab-1, lab-2, and lab-3: 10.200.11.0/24 to 10.200.13.0/24
 - devops-1, devops-2, and devops-3: 10.200.21.0/24 to 10.200.23.0/24
 
+yolo keeps 10.200.1.0/24 for its services, whose jails run no VMs and
+so need no /24 each. yolo is .1 there, the services' gateway, on
+=services=, a bridge that yolo makes at boot, from =dist/etc/rc.conf=,
+whose comment says why only epairs join it. Each service's jail has an
+epair, as a coding-agent jail has, whose other end is on the bridge.
+Jails and hosts beyond rowdy reach a service through yolo, as they
+reach any jail.
+
 * Git
 
 beastie pushes repos to yolo and fetches the agents' work from the
