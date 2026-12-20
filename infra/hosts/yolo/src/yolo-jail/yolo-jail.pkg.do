@@ -18,10 +18,10 @@ files="
 0555 yolo-jail-create-mountpoints /usr/local/libexec/yolo-jail-create-mountpoints
 0555 yolo-jail-upgrade /usr/local/sbin/yolo-jail-upgrade
 0555 yolo-jail-check /usr/local/sbin/yolo-jail-check
-0444 checks/bhyve /usr/local/libexec/yolo-jail-check/bhyve
-0444 checks/linuxulator /usr/local/libexec/yolo-jail-check/linuxulator
-0444 checks/nested-jail /usr/local/libexec/yolo-jail-check/nested-jail
-0444 checks/podman /usr/local/libexec/yolo-jail-check/podman
+0444 checks/coding-agent/bhyve /usr/local/libexec/yolo-jail-check/coding-agent/bhyve
+0444 checks/coding-agent/linuxulator /usr/local/libexec/yolo-jail-check/coding-agent/linuxulator
+0444 checks/coding-agent/nested-jail /usr/local/libexec/yolo-jail-check/coding-agent/nested-jail
+0444 checks/coding-agent/podman /usr/local/libexec/yolo-jail-check/coding-agent/podman
 0555 yolo-git-init /usr/local/sbin/yolo-git-init
 0555 yolo-jail-git /usr/local/libexec/yolo-jail-git
 0555 yolo-jail-repo /usr/local/libexec/yolo-jail-repo

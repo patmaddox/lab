@@ -2,11 +2,12 @@
 set -euf
 
 # yolo-jail-check name: check that a running jail can do what yolo lets
-# its jails do, and print pass, fail, or skip for each. Each check is a
-# script in /usr/local/libexec/yolo-jail-check that sh runs in the
-# jail, by jexec, so nothing the jail has written runs on yolo. It fails if any check fails.
+# a jail of its template do, and print pass, fail, or skip for each.
+# Each check is a script in /usr/local/libexec/yolo-jail-check/<template>
+# that sh runs in the jail, by jexec, so nothing the jail has written
+# runs on yolo. It fails if any check fails.
 
-readonly checks=/usr/local/libexec/yolo-jail-check
+readonly instances=/usr/local/share/yolo-jails/instances
 
 usage() {
 	echo "usage: yolo-jail-check name" >&2
@@ -20,6 +21,21 @@ if ! jls -j "${name}" jid >/dev/null 2>&1; then
 	echo "E: jail ${name} is not running" >&2
 	exit 1
 fi
+
+# Each line of instances: jail, template, and more.
+template=$(awk -v name="${name}" '!/^#/ && $1 == name { print $2 }' \
+    "${instances}")
+case ${template} in
+"")
+	echo "E: no jail ${name} in ${instances}" >&2
+	exit 1
+	;;
+*[!A-Za-z0-9_-]*)
+	echo "E: ${name}'s template, ${template}, is not a plain name" >&2
+	exit 1
+	;;
+esac
+readonly checks=/usr/local/libexec/yolo-jail-check/${template}
 
 failed=""
 
@@ -42,6 +58,11 @@ check() {
 		;;
 	esac
 }
+
+if [ -z "$(ls "${checks}" 2>/dev/null)" ]; then
+	echo "${name}'s template, ${template}, has no checks"
+	exit 0
+fi
 
 for c in $(ls "${checks}" 2>/dev/null); do
 	check "${c}" "${checks}/${c}"

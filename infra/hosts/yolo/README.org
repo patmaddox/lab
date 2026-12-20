@@ -391,8 +391,9 @@ also install packages from the repository itself.
 
 The =yolo-jails= package, from =jails/=, installs each jail's config
 in =/etc/jail.conf.d=. =jails/instances= lists the jails, each with
-its template and its number. =jails/jail.conf.in= is the config they
-share.
+its template and its number. Each template has its own config, from
+which its jails' configs are made: =jails/<template>.conf.in=, such
+as =jails/coding-agent.conf.in=.
 
 Each jail has its own network stack and its own /24,
 10.200.<number>.0/24, on an epair to yolo. yolo is .1 on its end and

@@ -2,8 +2,9 @@
 set -eu
 
 # Build the package of yolo's jail configs, one in /etc/jail.conf.d
-# for each line of instances, made from jail.conf.in, and instances
-# itself and peers, which yolo-jail-init reads.
+# for each line of instances, made from its template's
+# <template>.conf.in, and instances itself and peers, which
+# yolo-jail-init reads.
 # yolo's BE carries it, and just install-pkg installs a newer one
 # from the repository on yolo.
 
@@ -13,7 +14,10 @@ name="yolo-jails"
 # upgrades to it from the repository.
 version=$(date -u +%Y.%m.%d.%H%M%S)
 
-redo-ifchange instances jail.conf.in
+# Depend on the <template>.conf.in of each template that instances
+# names.
+confs=$(awk '!/^#/ && NF { print $2 ".conf.in" }' instances | sort -u)
+redo-ifchange instances ${confs}
 
 stagedir=$(mktemp -d)
 trap "rm -rf ${stagedir}" EXIT
@@ -50,9 +54,9 @@ END {
 }' instances > "${share}/peers"
 chmod 0444 "${share}/peers"
 
-# Print jail.conf.in, with each line that names %REPO% repeated once
-# for each of the jail's repos, and each that names %PEER% once for
-# each of its peers.
+# Print the jail's template's conf.in, with each line that names
+# %REPO% repeated once for each of the jail's repos, and each that
+# names %PEER% once for each of its peers.
 repeat_lines() {
 	while IFS= read -r line; do
 		case ${line} in
@@ -70,7 +74,7 @@ repeat_lines() {
 			printf '%s\n' "${line}"
 			;;
 		esac
-	done < jail.conf.in
+	done < ${template}.conf.in
 }
 
 # repos is the rest of the line: one or more repos.

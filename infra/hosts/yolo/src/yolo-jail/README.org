@@ -134,13 +134,18 @@ modules.
 
 : yolo-jail-check <name>
 
-=yolo-jail-check= checks that a running jail can do what yolo lets its
-jails do, and prints =pass=, =fail=, or =skip= for each check. A
-check skips what the jail has not set up, and says so. Each check is
-a script in =checks/=, which sh runs in the jail, with =jexec=, so
-nothing the jail has written runs on yolo. It fails if any check fails. Nothing runs it
-on its own. Run it before and after a change to what yolo gives its
-jails.
+=yolo-jail-check= checks that a running jail can do what yolo lets a
+jail of its template do, and prints =pass=, =fail=, or =skip= for each
+check. A check skips what the jail has not set up, and says so. Each
+template's checks are scripts in =checks/<template>/=, and it runs
+those of the jail's template, which it looks up in
+=/usr/local/share/yolo-jails/instances=. sh runs each in the jail,
+with =jexec=, so nothing the jail has written runs on yolo. It fails
+if any check fails, and says so of a template that has no checks.
+Nothing runs it on its own. Run it before and after a change to what
+yolo gives its jails.
+
+The coding-agent template's checks:
 
 - =nested-jail=: the jail starts a jail of its own that mounts devfs,
   once with =devfs_ruleset=0=, which gives it the jail's ruleset, and

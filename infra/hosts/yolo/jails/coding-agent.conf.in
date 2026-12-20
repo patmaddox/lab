@@ -1,5 +1,5 @@
 # %NAME%: a jail made from the %TEMPLATE% template, from the
-# yolo-jails package. Edit jail.conf.in in lab's
+# yolo-jails package. Edit %TEMPLATE%.conf.in in lab's
 # infra/hosts/yolo/jails, not this file.
 %NAME% {
   path = "/jails/instances/${name}";
