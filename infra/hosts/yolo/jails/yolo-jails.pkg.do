@@ -77,9 +77,10 @@ repeat_lines() {
 	done < ${template}.conf.in
 }
 
-# repos is the rest of the line: one or more repos.
+# repos is the rest of the line: one or more repos for a coding-agent
+# jail.
 grep -v -e '^#' -e '^$' instances | while read -r jail template host repos; do
-	if [ -z "${repos}" ]; then
+	if [ ${template} = coding-agent ] && [ -z "${repos}" ]; then
 		echo "E: jail ${jail} has no repo in instances" >&2
 		exit 1
 	fi

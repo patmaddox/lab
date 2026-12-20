@@ -1,0 +1,14 @@
+# sshd for yolo's git server, only by key, of which it accepts none.
+# /usr/local/etc/rc.conf.d/sshd points sshd here.
+
+# yolo makes the host key, outside the jail.
+HostKey /var/db/yolo-git/ssh_host_ed25519_key
+AuthorizedKeysFile none
+
+AuthenticationMethods publickey
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+DisableForwarding yes
+PermitTTY no
+PermitUserRC no

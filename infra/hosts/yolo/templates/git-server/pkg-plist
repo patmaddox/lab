@@ -1,0 +1,9 @@
+@comment Each file the package installs, from dist/. They belong to
+@comment root:wheel, with the mode set here.
+@mode 0644
+/usr/local/etc/rc.conf.d/sshd
+/usr/local/etc/yolo-git/sshd_config
+@comment The directories of its files, which pkg removes once they are
+@comment empty. @mode does not suit them, so they set their own.
+@dir(root,wheel,0755) /usr/local/etc/yolo-git
+@dir(root,wheel,0755) /usr/local/etc/rc.conf.d

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# sshd answers on the jail's address with the host key that yolo made
+# for it, in /var/db/yolo-git.
+
+addr=$(ifconfig | awk '$1 == "inet" && $2 != "127.0.0.1" { print $2; exit }')
+if [ -z "${addr}" ]; then
+	echo "the jail has no address"
+	exit 1
+fi
+want=$(cut -d ' ' -f 1,2 /var/db/yolo-git/ssh_host_ed25519_key.pub)
+have=$(ssh-keyscan -q -t ed25519 "${addr}" 2>/dev/null | cut -d ' ' -f 2,3)
+if [ "${have}" != "${want}" ]; then
+	echo "sshd on ${addr} presents ${have:-no host key}, not ${want}"
+	exit 1
+fi

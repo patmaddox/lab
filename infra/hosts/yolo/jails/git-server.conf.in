@@ -1,0 +1,49 @@
+# %NAME%: a jail made from the %TEMPLATE% template, from the
+# yolo-jails package. Edit %TEMPLATE%.conf.in in lab's
+# infra/hosts/yolo/jails, not this file.
+%NAME% {
+  path = "/jails/instances/${name}";
+  host.hostname = "${name}.p7x.dev";
+
+  # yolo-jail-init sets the jail up before its first start: its root,
+  # with base and yolo-%TEMPLATE%, the mountpoints for what is mounted
+  # below, and its data. The jail starts only once it has.
+  exec.prepare = "test -d ${path} || { echo 'E: ${name} is not set up; run yolo-jail-init ${name}' >&2; exit 1; }";
+
+  # The repository, read-only at the same path as on yolo, where the
+  # jail's pkg finds its template's package to upgrade it.
+  mount += "/pkg/yolo ${path}/pkg/yolo nullfs ro 0 0";
+
+  # What sshd needs from yolo, read-only: its host key, which
+  # yolo-jail-init makes.
+  mount += "/jails/data/${name}/sshd ${path}/var/db/yolo-git nullfs ro 0 0";
+
+  # The jail has its own network stack, on one end of an epair, on
+  # yolo's services network, 10.200.1.0/24, as yolo's README says. The
+  # epair's other end is on the services bridge, where yolo is .1 and
+  # routes the network. The jail's number is its address there, .%HOST%.
+  vnet;
+  vnet.interface = "epair%HOST%b";
+  # A leftover epair, from a start that failed before the jail existed,
+  # would keep the next start from creating it, as in
+  # coding-agent.conf.in. Destroy it.
+  exec.prestart = "! /sbin/ifconfig epair%HOST%a >/dev/null 2>&1 || /sbin/ifconfig epair%HOST%a destroy";
+  # yolo makes the bridge at boot, from its rc.conf.
+  exec.prestart += "/sbin/ifconfig services >/dev/null 2>&1 || { echo 'E: yolo has no services bridge; see its rc.conf' >&2; exit 1; }";
+  exec.prestart += "/sbin/ifconfig epair%HOST% create";
+  exec.prestart += "/sbin/ifconfig services addm epair%HOST%a";
+  exec.prestart += "/sbin/ifconfig epair%HOST%a up";
+  exec.poststop = "/sbin/ifconfig epair%HOST%a destroy";
+
+  # The jail sets its own address, so the host never writes into its
+  # root.
+  exec.start = "/sbin/ifconfig epair%HOST%b inet 10.200.1.%HOST%/24 up";
+  exec.start += "/sbin/route add default 10.200.1.1";
+  exec.start += "/bin/sh /etc/rc";
+  exec.stop = "/bin/sh /etc/rc.shutdown jail";
+  exec.clean;
+
+  # Ruleset 4, from yolo's /etc/devfs.rules, is the jails' own.
+  mount.devfs;
+  devfs_ruleset = 4;
+}

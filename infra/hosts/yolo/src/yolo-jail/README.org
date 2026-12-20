@@ -27,14 +27,15 @@ installs it from there. A yolo without yolo-pkg needs
 It looks the jail's template and repos up in
 =/usr/local/share/yolo-jails/instances=, and its peers, the other
 jails that share a repo with it, in =/usr/local/share/yolo-jails/peers=,
-both from the yolo-jails package. Then it runs =yolo-jail-git=, for
-the jail and each of its peers, =yolo-jail-data=, =yolo-jail-create=,
-and =yolo-jail-create-mountpoints=, below, and makes
+both from the yolo-jails package. Then it runs =yolo-jail-data=,
+=yolo-jail-create=, and =yolo-jail-create-mountpoints=, below, and what
+the jail's template needs besides. For a coding-agent jail, that is
+=yolo-jail-git=, first, for the jail and each of its peers, and last
 =zroot/jails/instances/<name>/data=, the dataset the jail runs itself,
-with =jailed=on=. Each makes only what is missing, so running it again
-gives a jail whatever a newer yolo-jail adds. It refuses while the
-jail runs, since the jail could then change its root under
-=yolo-jail-create-mountpoints=.
+which it makes with =jailed=on=. Each makes only what is missing, so
+running it again gives a jail whatever a newer yolo-jail adds. It
+refuses while the jail runs, since the jail could then change its root
+under =yolo-jail-create-mountpoints=.
 
 A jail's config refuses to start the jail until its root exists, and
 says to run =yolo-jail-init=.
@@ -76,14 +77,15 @@ root that a jail has run in, so an upgrade goes through =jexec=.
 =yolo-jail-create-mountpoints= makes each =<path>= under the jail's
 root, and each directory on the way that is missing, so that
 jail.conf can mount something there. =yolo-jail-init= runs it for
-every mount the jail's config makes: the repository at =pkg/yolo=,
-each git repo at =git/<owner>/<repo>.git=, =git/agent=, each peer's
-own repos at =git/peers/<peer>=, and the agent's Claude Code settings
-at =home/agent/.claude=. The jail's
-root may have turned a directory on the way into a symlink, which
-mkdir would follow out of the jail, so it refuses those. It refuses a
-=<path>= that is absolute or has a =.= or =..= in it, though a part of
-it may start with a dot.
+every mount the jail's config makes. Every jail mounts the repository
+at =pkg/yolo=. A coding-agent jail also mounts each git repo at
+=git/<owner>/<repo>.git=, =git/agent=, each peer's own repos at
+=git/peers/<peer>=, and the agent's Claude Code settings at
+=home/agent/.claude=. A git-server jail also mounts its sshd's data
+at =var/db/yolo-git=. The jail's root may have turned a directory on
+the way into a symlink, which mkdir would follow out of the jail, so it
+refuses those. It refuses a =<path>= that is absolute or has a =.= or
+=..= in it, though a part of it may start with a dot.
 
 * Upgrade
 
@@ -165,6 +167,11 @@ The coding-agent template's checks:
   and linsysfs, and sees =/dev/shm=. With a Linux userland, such as
   linux_base-rl9, Linux =uname= runs.
 
+The git-server template's checks:
+
+- =sshd=: sshd answers on the jail's address with the host key that
+  yolo made for it.
+
 * Repos
 
 : doas yolo-git-init <owner>/<repo>:<branch> ...
@@ -211,7 +218,7 @@ each of the jail's repos, so every start makes those that are missing.
 
 * Data
 
-: yolo-jail-data <name>
+: yolo-jail-data <name> <template>
 
 =yolo-jail-data= makes =zroot/jails/data/<name>=, if it is missing,
 under which go the datasets that hold what a jail keeps across resets.
@@ -219,9 +226,18 @@ under which go the datasets that hold what a jail keeps across resets.
 =yolo-jail-create=, so on a new yolo it makes =zroot/jails= too,
 mounted at =/jails=, as =yolo-jail-create= would.
 
-It also makes =zroot/jails/data/<name>/claude=, if it is missing, the
-agent's Claude Code settings and credentials, which belongs to the
-agent, uid 15000. On every run it mounts it if it is not mounted, and
-gives it to the agent, as =yolo-jail-git= does.
+What it makes under it depends on the jail's template.
+
+For a coding-agent jail, it makes =zroot/jails/data/<name>/claude=,
+if it is missing, the agent's Claude Code settings and credentials,
+which belongs to the agent, uid 15000. On every run it mounts it if it
+is not mounted, and gives it to the agent, as =yolo-jail-git= does.
 =yolo-jail-create-mountpoints= makes =/home/agent/.claude= in the
 jail, and a jail's config mounts it there read-write.
+
+For a git-server jail, it makes =/jails/data/<name>/sshd=, a
+directory of yolo's own, which the jail mounts read-only at
+=/var/db/yolo-git=, and the sshd host key in it.
+It keeps the host key across resets, so clients keep trusting the
+server, and yolo alone may change it.
+

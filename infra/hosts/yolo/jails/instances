@@ -1,6 +1,10 @@
 # yolo's jails. Each line: jail, template, its number, which names its
 # /24, 10.200.<number>.0/24, and its epair, and the repos it gets, one
 # or more, each as <owner>/<repo> under /git, which ../repos must list.
+# A git-server jail gets no repos, and its number is its address on
+# yolo's services network, 10.200.1.0/24, which is no jail's /24, so
+# no jail is 1.
+git git-server 2
 lab-1 coding-agent 11 patmaddox/lab
 lab-2 coding-agent 12 patmaddox/lab
 lab-3 coding-agent 13 patmaddox/lab

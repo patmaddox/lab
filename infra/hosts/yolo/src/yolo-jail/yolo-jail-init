@@ -4,10 +4,10 @@ set -eu
 # yolo-jail-init name: set up a jail, as the yolo-jails package's
 # instances lists it, so that it starts with nothing left to make. It
 # makes its root, with base and its template's package, the
-# mountpoints for what jail.conf mounts there, the dataset the jail
-# runs itself, the datasets for its own git repos and its peers', and
-# those for what it keeps across resets. Run it as root on yolo before the jail's
-# first start.
+# mountpoints for what jail.conf mounts there, and the datasets for
+# what it keeps across resets. A coding-agent jail also gets the dataset
+# it runs itself, and the datasets for its own git repos and its
+# peers'. Run it as root on yolo before the jail's first start.
 #
 # It makes only what is missing, so running it again on a jail that
 # exists gives the jail whatever a newer yolo-jail adds.
@@ -30,17 +30,18 @@ case ${name} in
 *) usage ;;
 esac
 
-# Each line of instances: jail, template, number, and one or more repos.
+# Each line of instances: jail, template, number, and, for a
+# coding-agent jail, one or more repos.
 line=$(awk -v name=${name} '!/^#/ && $1 == name' ${instances})
 if [ -z "${line}" ]; then
 	echo "E: no jail ${name} in ${instances}" >&2
 	exit 1
 fi
-# The repos are the rest of the line: one or more.
+# The repos are the rest of the line.
 read -r _ template _ repos <<EOL
 ${line}
 EOL
-if [ -z "${repos}" ]; then
+if [ ${template} = coding-agent ] && [ -z "${repos}" ]; then
 	echo "E: jail ${name} has no repo in ${instances}" >&2
 	exit 1
 fi
@@ -53,34 +54,56 @@ if jls -j ${name} jid >/dev/null 2>&1; then
 	exit 1
 fi
 
-# Each line of peers: jail, then the other jails that share a repo
-# with it, whose own repos it mounts.
-jail_peers=$(awk -v name=${name} '$1 == name { $1 = ""; print }' ${peers})
+case ${template} in
+coding-agent)
+	# Each line of peers: jail, then the other jails that share a repo
+	# with it, whose own repos it mounts.
+	jail_peers=$(awk -v name=${name} '$1 == name { $1 = ""; print }' \
+	    ${peers})
 
-# The jail's own repos first, since it refuses unless the repos it
-# clones exist, and the root takes a while to make. Then its peers',
-# which it mounts, so that it starts even before they are set up.
-${libexec}/yolo-jail-git ${name} ${repos}
-for peer in ${jail_peers}; do
-	peer_repos=$(awk -v name=${peer} '!/^#/ && $1 == name {
-		$1 = $2 = $3 = ""
-		print
-	}' ${instances})
-	${libexec}/yolo-jail-git ${peer} ${peer_repos}
-done
-${libexec}/yolo-jail-data ${name}
+	# The jail's own repos first, since it refuses unless the repos it
+	# clones exist, and the root takes a while to make. Then its
+	# peers', which it mounts, so that it starts even before they are
+	# set up.
+	${libexec}/yolo-jail-git ${name} ${repos}
+	for peer in ${jail_peers}; do
+		peer_repos=$(awk -v name=${peer} '!/^#/ && $1 == name {
+			$1 = $2 = $3 = ""
+			print
+		}' ${instances})
+		${libexec}/yolo-jail-git ${peer} ${peer_repos}
+	done
+	;;
+git-server) ;;
+*)
+	echo "E: jail ${name} has template ${template}, which yolo-jail" \
+	    "cannot set up" >&2
+	exit 1
+	;;
+esac
+
+${libexec}/yolo-jail-data ${name} ${template}
 ${libexec}/yolo-jail-create ${name} ${template}
-mountpoints="pkg/yolo git/agent home/agent/.claude"
-for repo in ${repos}; do
-	mountpoints="${mountpoints} git/${repo}.git"
-done
-for peer in ${jail_peers}; do
-	mountpoints="${mountpoints} git/peers/${peer}"
-done
-${libexec}/yolo-jail-create-mountpoints ${name} ${mountpoints}
 
-# The ZFS dataset the jail runs itself, under its own, so a reset
-# destroys it. jailed is on, so yolo never mounts it.
-readonly data=zroot/jails/instances/${name}/data
-zfs list -H -o name ${data} >/dev/null 2>&1 ||
-    zfs create -o jailed=on -o mountpoint=none ${data}
+case ${template} in
+coding-agent)
+	mountpoints="pkg/yolo git/agent home/agent/.claude"
+	for repo in ${repos}; do
+		mountpoints="${mountpoints} git/${repo}.git"
+	done
+	for peer in ${jail_peers}; do
+		mountpoints="${mountpoints} git/peers/${peer}"
+	done
+	${libexec}/yolo-jail-create-mountpoints ${name} ${mountpoints}
+
+	# The ZFS dataset the jail runs itself, under its own, so a reset
+	# destroys it. jailed is on, so yolo never mounts it.
+	data=zroot/jails/instances/${name}/data
+	zfs list -H -o name ${data} >/dev/null 2>&1 ||
+	    zfs create -o jailed=on -o mountpoint=none ${data}
+	;;
+git-server)
+	${libexec}/yolo-jail-create-mountpoints ${name} \
+	    pkg/yolo var/db/yolo-git
+	;;
+esac

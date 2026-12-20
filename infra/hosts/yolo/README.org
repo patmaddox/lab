@@ -564,9 +564,13 @@ yolo keeps 10.200.1.0/24 for its services, whose jails run no VMs and
 so need no /24 each. yolo is .1 there, the services' gateway, on
 =services=, a bridge that yolo makes at boot, from =dist/etc/rc.conf=,
 whose comment says why only epairs join it. Each service's jail has an
-epair, as a coding-agent jail has, whose other end is on the bridge.
-Jails and hosts beyond rowdy reach a service through yolo, as they
-reach any jail.
+epair, as a coding-agent jail has, whose other end is on the bridge,
+and its number in =instances= is its address there, as =instances=
+says. To add a service, give it the next number. Jails and hosts
+beyond rowdy reach a service through yolo, as they reach any jail.
+
+The services:
+- git: 10.200.1.2
 
 * Git
 
@@ -602,3 +606,20 @@ from it as untrusted. jj does not track a new remote bookmark, so a
 jail that pushes trunk leaves beastie's trunk alone, as trunk@lab-1.
 Read a bookmark's diff before checking it out on beastie. Files such
 as =.claude/=, =CLAUDE.md=, =Justfile=, and =*.do= run code there.
+
+* Git server
+
+The =git= jail is yolo's git server, from the =git-server= template.
+It runs sshd at 10.200.1.2, which accepts no key.
+
+Set it up and start it as any other jail, from beastie:
+
+: just init-jail git
+
+And as root on yolo:
+
+: service jail onestart git
+
+sshd's host key lives in =/jails/data/git/sshd=, outside the jail's
+dataset, which yolo writes and the jail reads, so a reset of the jail
+keeps it.

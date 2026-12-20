@@ -22,6 +22,7 @@ files="
 0444 checks/coding-agent/linuxulator /usr/local/libexec/yolo-jail-check/coding-agent/linuxulator
 0444 checks/coding-agent/nested-jail /usr/local/libexec/yolo-jail-check/coding-agent/nested-jail
 0444 checks/coding-agent/podman /usr/local/libexec/yolo-jail-check/coding-agent/podman
+0444 checks/git-server/sshd /usr/local/libexec/yolo-jail-check/git-server/sshd
 0555 yolo-git-init /usr/local/sbin/yolo-git-init
 0555 yolo-jail-git /usr/local/libexec/yolo-jail-git
 0555 yolo-jail-repo /usr/local/libexec/yolo-jail-repo

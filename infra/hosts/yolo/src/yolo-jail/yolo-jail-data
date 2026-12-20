@@ -1,12 +1,19 @@
 #!/bin/sh
 set -eu
 
-# yolo-jail-data name: make the datasets that hold what a jail keeps
-# across resets, those that are missing. They are outside
-# zroot/jails/instances, so a reset keeps them. zroot/jails/data/<name>
-# holds the jail's; <name>/claude is its agent's Claude Code settings
-# and credentials, which jail.conf mounts at /home/agent/.claude.
-# yolo-jail-create-mountpoints makes the jail's mountpoint for it.
+# yolo-jail-data name template: make what a jail keeps across resets,
+# what is missing of it. It is outside zroot/jails/instances, so a reset
+# keeps it. zroot/jails/data/<name> holds the jail's, and what goes
+# there depends on its template:
+#
+#	coding-agent	<name>/claude, its agent's Claude Code settings
+#			and credentials, which jail.conf mounts at
+#			/home/agent/.claude.
+#	git-server	<name>/sshd, yolo's own, with sshd's host key,
+#			which jail.conf mounts read-only at
+#			/var/db/yolo-git.
+#
+# yolo-jail-create-mountpoints makes the jail's mountpoints for them.
 # yolo-jail-init runs this.
 
 readonly zroot=zroot/jails/data
@@ -14,18 +21,20 @@ readonly zroot=zroot/jails/data
 readonly agent=15000
 
 usage() {
-	echo "usage: yolo-jail-data name" >&2
+	echo "usage: yolo-jail-data name template" >&2
 	exit 64
 }
 
-[ ${#} -eq 1 ] || usage
-readonly name=${1}
+[ ${#} -eq 2 ] || usage
+readonly name=${1} template=${2}
 
-case ${name} in
-.*|*[!A-Za-z0-9_-]*) usage ;;
-?*) ;;
-*) usage ;;
-esac
+for arg in ${name} ${template}; do
+	case ${arg} in
+	.*|*[!A-Za-z0-9_-]*) usage ;;
+	?*) ;;
+	*) usage ;;
+	esac
+done
 
 exists() {
 	zfs list -H -o name ${1} >/dev/null 2>&1
@@ -38,15 +47,35 @@ exists ${zroot%/*} || zfs create -o mountpoint=/jails ${zroot%/*}
 # yolo never runs what is here, and the jail runs nothing setuid from it.
 exists ${zroot} || zfs create -o setuid=off ${zroot}
 exists ${zroot}/${name} || zfs create ${zroot}/${name}
-exists ${zroot}/${name}/claude || zfs create ${zroot}/${name}/claude
+data=$(zfs get -H -o value mountpoint ${zroot}/${name})
+readonly data
 
-# The jail mounts /jails/data/<name>/claude as the agent's ~/.claude.
-# Unless the dataset is mounted, that is the root-owned directory
-# beneath it, and the agent cannot write there. Check both on every run,
-# so running yolo-jail-init again repairs a dataset that was made but
-# never mounted or given to the agent. -h, so a symlink is never
-# followed.
-[ "$(zfs get -H -o value mounted ${zroot}/${name}/claude)" = yes ] ||
-    zfs mount ${zroot}/${name}/claude
-chown -h ${agent}:${agent} \
-    "$(zfs get -H -o value mountpoint ${zroot}/${name}/claude)"
+case ${template} in
+coding-agent)
+	exists ${zroot}/${name}/claude || zfs create ${zroot}/${name}/claude
+
+	# The jail mounts /jails/data/<name>/claude as the agent's
+	# ~/.claude. Unless the dataset is mounted, that is the root-owned
+	# directory beneath it, and the agent cannot write there. Check
+	# both on every run, so running yolo-jail-init again repairs a
+	# dataset that was made but never mounted or given to the agent.
+	# -h, so a symlink is never followed.
+	[ "$(zfs get -H -o value mounted ${zroot}/${name}/claude)" = yes ] ||
+	    zfs mount ${zroot}/${name}/claude
+	chown -h ${agent}:${agent} \
+	    "$(zfs get -H -o value mountpoint ${zroot}/${name}/claude)"
+	;;
+git-server)
+	# sshd's own, which the jail sees read-only, so the host key stays
+	# yolo's. The host key outlives a reset, so clients keep trusting
+	# the server.
+	[ -d ${data}/sshd ] || mkdir -m 0755 ${data}/sshd
+	key=${data}/sshd/ssh_host_ed25519_key
+	[ -f ${key} ] ||
+	    ssh-keygen -q -t ed25519 -N '' -C ${name}.p7x.dev -f ${key}
+	;;
+*)
+	echo "E: no template ${template}" >&2
+	exit 1
+	;;
+esac
